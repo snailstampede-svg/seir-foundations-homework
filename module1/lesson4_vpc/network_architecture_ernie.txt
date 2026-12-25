@@ -1,0 +1,49 @@
+NETWORK ARCHITECTURE — Ernie
+Designed for region: us-east-1
+Availability Zones:  us-east-1a, us-east-1b, us-east-1c
+
+
+VPC
+    Name:   ernie-vpc
+    CIDR:   10.171.0.0/16
+
+Public Subnet
+---------------------
+A - (us-east-1a)- 10.171.1.0/24
+B - (us-east-1b)- 10.171.2.0/24
+C - (us-east-1c)- 10.171.3.0/24
+
+---------------------
+
+Private Subnet 1
+
+A - (us-east-1a)- 10.171.11.0/24
+B - (us-east-1b)- 10.171.12.0/24
+C - (us-east-1c)- 10.171.13.0/24
+
+---------------------
+
+Private Subnet 2
+
+A - (us-east-1a)- 10.171.21.0/24
+B - (us-east-1b)- 10.171.22.0/24
+C - (us-east-1c)- 10.171.23.0/24
+
+---------------------
+
+Why I designed it this way:
+
+The main network 10.171.0.0/16 shows that we have 2 octets to work with. This range (10.171.0.0 - 10.171.255.255) would give us a total of 65,534 addresses (excluding the network and broadcast addresses.
+
+This network was broken down so that each subnet (public and private) will each have 253 usable ip addresses (excluding the network and broadcast addresses of the subnet) of the 255 addresses in the subnet. Since AWS reserves the following ip addreses in the example subnet 10.171.21.0/24:
+
+1. 10.171.21.0 - Network Adress
+2. 10.171.21.1 - VPC Router
+3. 10.171.21.2 - DNS Server
+4. 10.171.21.3 - Future Use
+5. 10.171.21.255 - Broadcast Address
+
+
+This leaves us with 251 usable addresses in our VPC.
+
+This design allows anyone to identify the tier and availability zone of the host by looking at the ip address. The subnet portion of each host ip tells them to which AZ and Subnet the host belongs. I.E. - The .1 .2 and .3 are public subnets and the .11 .12 .13,  .21 .22 and .23 belong to private subnets respectively in each AZ A, B and C.

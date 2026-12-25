@@ -1,0 +1,113 @@
+128 64  32  16  8   4   2   1
+
+1. Convert 21 and 23 to binary.
+
+    128 64  32  16  8   4   2   1
+21 - 0  0   0   1   0   1   0   1 (16+4+1= 21)
+23 - 0  0   0   1   0   1   1   1 (16+4+2+1= 23)
+
+
+2. Identify the tier and AZ for 10.20.12.50.
+
+From the network layout(below) created, the third octet is .12 which means that this address is in the second private subnet which is located in us-east-1b availability zone
+us-east-1
+
+
+Main Network -10.20.0.0/16
+
+Public
+---------------------
+A - 10.20.1.0/24
+B - 10.20.2.0/24
+C - 10.20.3.0/24
+
+---------------------
+
+Private 1
+
+A - 10.20.11.0/24
+B - 10.20.12.0/24 <-----
+C - 10.20.13.0/24
+
+---------------------
+
+Private 2
+
+A - 10.20.21.0/24
+B - 10.20.22.0/24
+C - 10.20.23.0/24
+
+---------------------
+
+3. Calculate the mask, total addresses and AWS assignable addresses for /26
+
+/26 means that there are 26 bits turned on in the subnet mask as follows: 8 bits in first octet, 8 bits in second octet, 8 bits in the third octet and 2 bits in the 4th octet.
+
+11111111.11111111.11111111.11000000
+
+    8      8        8        2 = 26 for /26
+
+    255 .   255 . 255   . 192
+
+    32 bits - 26 bits = 6 bits
+
+    2^6 = 64 host addresses
+    minus the 5 reserved by aws = 59 addresses assignable
+
+    Answer: Subnet Mask = 255.255.255.192, Total addreses = 64, Assignable AWS addresses = 59
+
+
+
+4. Does 10.20.13.0/24 overlap 10.20.0.0/20?
+
+10.20.0.0/20 /20 is 10.20.13.0 to 10.20.13.255 and we can tell that 10.20.13.0 would clearly land inside that. If we check it with binary we see that a /20 fixes 
+20 bits which is the first 2 octets (16 bits) plus 4 bits in the third octet (16+40=20). If the first 4 bits in a /20 and /24 are the same, that means they are in the 
+same block and do overlap.
+
+5. Is 172.31.255.254 RFC 1918? What about 172.32.0.1? 
+RFC 1918 defines the 172.16.0.0/12 block as private. This block runs from 172.16.0.0 to 172.31.255.255. This means that 172.31.255.254 is still RFC 1918 but 172.32.0.1 is not RFC 1918.
+
+6. Why can an EC2 instance in a public subnet connect to a private Aurora instance without a NAT gateway?
+This is because they are in the same VPC and every route table has a local route that covers the entire VPC. Since the traffic never leaves the VPC, there is no need 
+for a NAT gateway. The NAT Gateway is only necessary for communication with extra-VPC endpoints.
+
+7. Divide 10.20.50.0/24 into four /26 networks.
+Going from a /24 to a /26 uses 2 bits. 2^2=4. For the host bits, 32-26 = 6 bits. 2^6=64 hosts
+
+| Network         	| First Address 	| Last Address 	|
+|-----------------	|---------------	|--------------	|
+| 10.20.50.0/26   	| 10.20.50.0    	| 10.20.50.63  	|
+| 10.20.50.64/26  	| 10.20.50.64   	| 10.20.50.127 	|
+| 10.20.50.128/26 	| 10.20.50.128  	| 10.20.50.191 	|
+| 10.20.50.192/26 	| 10.20.50.192  	| 10.20.50.255 	|
+
+
+8. Convert 192 to binary.
+128 64 32 16 8 4 2 1
+192-128=64 so the 128 bit is turned on
+64 -64 = 0 so the 64 bit is turned on
+This gives us 11000000
+
+128 64 32 16 8 4 2 1
+1   1  0  0  0 0 0 0
+
+9. Convert 00101101 to decimal.
+
+00101101
+bits turned on 1,4, 8, 32 added together = 32+8+5+1= 45
+
+10. How many total addresses are in a /28? How many can you actually use in an AWS subnet that size?
+/28 is 28 bits turned on or 4 bits in the last subnet -> 11110000 which leaves 4 host bits
+2^4 = 16 but AWS reserves the first 5 which leaves 11 usable in AWS.
+
+11. The Class A private range is 10.0.0.0/8. What are its first and last addresses? Is 10.255.255.254 a private address? Is 11.0.0.1? Why or why not?
+
+For 10.0.0.0/8 the first address is 10.0.0.0 and the last is 10.255.255.255. Since 10.255.255.254 is within the block, it is still considered a private address.
+11.0.0.1 is not icluded in RFC 1918.
+
+12. Write the /20 subnet mask in dotted decimal. Show the mask in binary first.
+
+For a /20 subnet, the first 20 bits are turned on which gives us 11111111.11111111.11110000.00000000
+all bits turned on are 255 so we get 255.255.X.X. All bits turned off are 0. So for the third octet, if we add all the bits 
+that are turned on we get 128+64+32+16=240
+This gives us 255.255.240.0
